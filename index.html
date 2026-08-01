@@ -1,301 +1,301 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agbejule Oluwatobiloba - Frontend Developer Portfolio</title>
-  <meta name="description" content="Professional frontend developer specializing in modern web applications using HTML, CSS, and JavaScript. Experienced in creating responsive, user-friendly websites.">
-
-  <!-- Open Graph Meta Tags -->
-  <meta property="og:title" content="Agbejule Oluwatobiloba - Frontend Developer Portfolio" />
-  <meta property="og:description" content="Professional frontend developer specializing in modern web applications using HTML, CSS, and JavaScript." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="" />
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👨‍💻</text></svg>">
-
-  <!-- CSS -->
-  <link rel="stylesheet" href="styles.css" />
-
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Font Awesome for Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07090d">
+  <title>Oluwatobiloba Agbejule — Frontend & Software Developer</title>
+  <meta name="description" content="Portfolio of Oluwatobiloba Agbejule, a frontend and software developer building responsive, reliable products with React, Next.js, TypeScript and JavaScript.">
+  <meta property="og:title" content="Oluwatobiloba Agbejule — Frontend & Software Developer">
+  <meta property="og:description" content="Building dependable digital products from real-world problems.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/oluwatobiloba-portrait.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=8">
+  <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-  <!-- Navigation -->
-  <nav class="navbar" id="navbar">
-    <div class="nav-container">
-      <div class="nav-logo"><span class="gradient-text">Agbejule.dev</span></div>
-      <ul class="nav-menu" id="nav-menu">
-        <li class="nav-item"><a href="#home" class="nav-link">Home</a></li>
-        <li class="nav-item"><a href="#about" class="nav-link">About</a></li>
-        <li class="nav-item"><a href="#skills" class="nav-link">Skills</a></li>
-        <li class="nav-item"><a href="#portfolio" class="nav-link">Portfolio</a></li>
-        <li class="nav-item"><a href="#contact" class="nav-link">Contact</a></li>
-      </ul>
-      <div class="nav-toggle" id="mobile-menu">
-        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
-      </div>
-    </div>
-  </nav>
+  <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <canvas class="ambient-canvas" id="ambientCanvas" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- Hero Section -->
-  <section id="home" class="hero">
-    <div class="hero-container">
-      <div class="hero-content">
-        <h1 class="hero-title">
-          <span class="hero-greeting">Hi, I'm</span>
-          <span class="hero-name gradient-text">Oluwatobiloba Agbejule</span>
-        </h1>
-        <p class="hero-subtitle">Frontend Developer crafting modern, responsive, and user-focused digital experiences</p>
-        <div class="hero-buttons">
-          <a href="#portfolio" class="btn btn-primary">View My Work</a>
-          <a href="#contact" class="btn btn-outline">Get In Touch</a>
-        </div>
-      </div>
-      <div class="hero-scroll">
-        <i class="fas fa-chevron-down"></i>
-      </div>
-    </div>
-  </section>
+  <header class="site-header" id="top">
+    <nav class="nav-shell" aria-label="Primary navigation">
+      <a class="brand" href="#top" aria-label="Oluwatobiloba Agbejule home">
+        <img src="assets/oluwatobiloba-avatar.webp" alt="" aria-hidden="true">
+        <span><strong>Oluwatobiloba</strong> Agbejule</span>
+      </a>
 
-  <!-- About Section -->
-  <section id="about" class="about">
-    <div class="container">
-      <div class="about-content">
-        <div class="about-text">
-          <h2 class="section-title gradient-text">About Me</h2>
-          <p class="about-description">I'm a passionate frontend developer with over 1 year of experience creating modern, scalable web applications. I specialize in building responsive user interfaces with clean, efficient code.</p>
-          <p class="about-description">My approach combines technical expertise with user-centered design principles. I believe in continuous learning and staying up-to-date with the latest web development trends and best practices.</p>
-          <div class="about-stats">
-            <div class="stat">
-              <div class="stat-number">5+</div>
-              <div class="stat-label">Projects Completed</div>
-            </div>
-            <div class="stat">
-              <div class="stat-number">1</div>
-              <div class="stat-label">Years Experience</div>
-            </div>
-          </div>
-        </div>
-        <div class="about-image">
-          <img src="assets/portfolio 1.jpg" alt="Professional headshot" class="profile-image" />
-        </div>
-      </div>
-    </div>
-  </section>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span>
+      </button>
 
-  <!-- Skills Section -->
-  <section id="skills" class="skills">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title gradient-text">Skills & Technologies</h2>
-        <p class="section-subtitle">Here are the technologies and tools I use to bring ideas to life</p>
+      <div class="nav-links" id="navLinks">
+        <a href="#projects">Projects</a>
+        <a href="#experience">Experience</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
       </div>
-      <div class="skills-grid">
-        <div class="skill-category">
-          <div class="skill-icon"><i class="fas fa-code"></i></div>
-          <h3 class="skill-title">Frontend</h3>
-          <div class="skill-badges">
-            <span class="skill-badge">HTML5</span>
-            <span class="skill-badge">CSS3</span>
-            <span class="skill-badge">JavaScript</span>
-            <span class="skill-badge">React</span>
-            <span class="skill-badge">Tailwind CSS</span>
-          </div>
-        </div>
-        <div class="skill-category">
-          <div class="skill-icon"><i class="fas fa-server"></i></div>
-          <h3 class="skill-title">Backend</h3>
-          <div class="skill-badges">
-            <span class="skill-badge">Node.js</span>
-            <span class="skill-badge">Express.js</span>
-          </div>
-        </div>
-        <div class="skill-category">
-          <div class="skill-icon"><i class="fas fa-tools"></i></div>
-          <h3 class="skill-title">Tools & Others</h3>
-          <div class="skill-badges">
-            <span class="skill-badge">Git</span>
-            <span class="skill-badge">AWS</span>
-            <span class="skill-badge">VS Code</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
 
- <!-- Portfolio Section -->
-<section id="portfolio" class="portfolio">
-  <div class="container">
-    <div class="section-header">
-      <h2 class="section-title gradient-text">Featured Projects</h2>
-      <p class="section-subtitle">A showcase of my recent web development projects and applications</p>
-    </div>
+      <a class="nav-cta magnetic" href="assets/Oluwatobiloba_Agbejule_Resume.pdf" target="_blank" rel="noopener">
+        Résumé <span>↗</span>
+      </a>
+    </nav>
+  </header>
 
-    <div class="portfolio-grid">
-      <!-- Project 1 -->
-      <div class="project-card">
-        <img src="assets/animated 404.png" alt="Animated 404 page" class="project-image" />
-        <div class="project-content">
-          <h3 class="project-title">Animated 404 Page</h3>
-          <p class="project-description">A creative animated 404 error page built with HTML, CSS, and JavaScript for enhanced user experience.</p>
-          <div class="project-technologies">
-            <span class="tech-badge">HTML5</span>
-            <span class="tech-badge">CSS3</span>
-            <span class="tech-badge">JavaScript</span>
+  <main id="main">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-grid">
+        <div class="hero-copy reveal">
+          <p class="hero-kicker"><span>01</span><span id="heroRole">Product-minded frontend developer</span></p>
+          <h1 id="heroTitle" class="rotating-hero-title" tabindex="0" aria-label="I build digital products people remember. Activate to show the next message." aria-live="polite" aria-atomic="true">
+            <span id="heroStatementLead" class="hero-kinetic-line"></span>
+            <em id="heroStatementAccent" class="hero-kinetic-line hero-kinetic-line--accent"></em>
+          </h1>
+          <div class="hero-rotation-meta" aria-hidden="true">
+            <span id="heroRotationCounter">01 / 05</span>
+            <span>New perspective every 5 seconds</span>
+            <span class="hero-rotation-progress"><i id="heroRotationProgress"></i></span>
           </div>
-          <div class="project-links">
-            <a href="https://github.com/Tbanjo15" class="project-link"><i class="fas fa-code"></i> Code</a>
-            <a href="https://responsive-404-page-project.vercel.app/" class="project-link"><i class="fas fa-external-link-alt"></i> Live Demo</a>
+          <p class="hero-lead">I’m Oluwatobiloba, a Nigeria-based developer building thoughtful web products with React, Next.js, TypeScript and a strong eye for how people actually use software.</p>
+
+          <div class="hero-actions">
+            <a class="button button-primary magnetic" href="#projects"><span>Explore selected work</span><b>↘</b></a>
+            <a class="button button-ghost magnetic" href="assets/Oluwatobiloba_Agbejule_Resume.pdf" target="_blank" rel="noopener"><span>Download résumé</span><b>↓</b></a>
           </div>
+
+          <div class="hero-metrics" aria-label="Professional highlights">
+            <div><strong>10+</strong><span>Projects built</span></div>
+            <div><strong>3 yrs</strong><span>Hands-on practice</span></div>
+            <div><strong>2025</strong><span>Frontend team lead</span></div>
+          </div>
+        </div>
+
+        <div class="hero-art reveal" id="heroArt">
+          <div class="portrait-stage">
+            <img class="hero-portrait" src="assets/oluwatobiloba-portrait.webp" alt="Portrait of Oluwatobiloba Agbejule">
+            <div class="portrait-shade" aria-hidden="true"></div>
+          </div>
+
+          <div class="floating-panel code-panel" data-depth="1.3" aria-label="Code sample">
+            <div class="panel-bar"><span></span><span></span><span></span><small>product.tsx</small></div>
+            <pre><code><i>const</i> product = {
+  problem: <b>"real"</b>,
+  interface: <b>"clear"</b>,
+  impact: <b>"measurable"</b>
+};</code></pre>
+          </div>
+
         </div>
       </div>
 
-      <!-- Project 2 -->
-      <div class="project-card">
-        <img src="assets/fit club.png" alt="A responsive gym website" class="project-image" />
-        <div class="project-content">
-          <h3 class="project-title">Fit Club</h3>
-          <p class="project-description">A responsive fitness website built with HTML, CSS, and JavaScript.</p>
-          <div class="project-technologies">
-            <span class="tech-badge">HTML5</span>
-            <span class="tech-badge">CSS3</span>
-            <span class="tech-badge">JavaScript</span>
+      <a class="scroll-cue" href="#projects" aria-label="Scroll to projects"><span>Scroll</span><i></i></a>
+    </section>
+
+    <section class="ticker" aria-label="Technology stack">
+      <div class="ticker-track">
+        <span>React</span><i>✦</i><span>Next.js</span><i>✦</i><span>TypeScript</span><i>✦</i><span>JavaScript</span><i>✦</i><span>Node.js</span><i>✦</i><span>REST APIs</span><i>✦</i><span>Git</span><i>✦</i><span>Supabase</span><i>✦</i>
+        <span aria-hidden="true">React</span><i aria-hidden="true">✦</i><span aria-hidden="true">Next.js</span><i aria-hidden="true">✦</i><span aria-hidden="true">TypeScript</span><i aria-hidden="true">✦</i><span aria-hidden="true">JavaScript</span><i aria-hidden="true">✦</i><span aria-hidden="true">Node.js</span><i aria-hidden="true">✦</i><span aria-hidden="true">REST APIs</span><i aria-hidden="true">✦</i><span aria-hidden="true">Git</span><i aria-hidden="true">✦</i><span aria-hidden="true">Supabase</span><i aria-hidden="true">✦</i>
+      </div>
+    </section>
+
+    <section class="section projects-section" id="projects">
+      <div class="section-head reveal">
+        <div><p class="index-label">02 / Selected work</p><h2>Products with a reason to exist.</h2></div>
+        <p>Not template exercises. Each project tackles a concrete workflow, trust problem or user need.</p>
+      </div>
+
+      <div class="project-list">
+        <article class="project-row reveal tilt-card" data-project="cloudehr">
+          <div class="project-index">01</div>
+          <a class="project-media" href="https://tobi-cloudehr-academic-demo-2026.vercel.app" target="_blank" rel="noopener" aria-label="Open CloudEHR NG live project">
+            <img src="assets/project-cloudehr.webp" alt="CloudEHR NG secure hospital staff authentication interface" loading="lazy">
+            <span class="media-overlay">View live product ↗</span>
+          </a>
+          <div class="project-copy">
+            <div class="project-topline"><span>Healthcare / MedTech</span><span>2026</span></div>
+            <h3>CloudEHR NG</h3>
+            <p>A role-based electronic health-record platform that brings patient, clinical and administrative workflows into one responsive system.</p>
+            <div class="project-tags"><span>React</span><span>Authentication</span><span>Dashboards</span><span>Testing</span></div>
+            <div class="project-links"><a href="https://tobi-cloudehr-academic-demo-2026.vercel.app" target="_blank" rel="noopener">Live site ↗</a><a href="https://github.com/agbejuledev-dev" target="_blank" rel="noopener">Source ↗</a></div>
           </div>
-          <div class="project-links">
-            <a href="https://github.com/Tbanjo15" class="project-link"><i class="fas fa-code"></i> Code</a>
-            <a href="https://fitclub-orcin-xi.vercel.app/" class="project-link"><i class="fas fa-external-link-alt"></i> Live Demo</a>
+        </article>
+
+        <article class="project-row reveal tilt-card project-reverse" data-project="certchain">
+          <div class="project-index">02</div>
+          <button class="project-media project-open" type="button" data-modal="certchain" aria-label="Open CertChain project details">
+            <img src="assets/project-certchain.webp" alt="CertChain Nigeria administrator dashboard showing certificate and blockchain controls" loading="lazy">
+            <span class="media-overlay">Open case study ↗</span>
+          </button>
+          <div class="project-copy">
+            <div class="project-topline"><span>Education / Blockchain</span><span>2026</span></div>
+            <h3>CertChain Nigeria</h3>
+            <p>A full-stack verification system for registering academic certificates, generating QR-backed records and checking authenticity against blockchain data.</p>
+            <div class="project-tags"><span>Node.js</span><span>MySQL</span><span>Solidity</span><span>ethers.js</span></div>
+            <div class="project-links"><a href="https://github.com/agbejuledev-dev" target="_blank" rel="noopener">GitHub profile ↗</a><button class="text-button project-open" type="button" data-modal="certchain">Details ↗</button></div>
           </div>
+        </article>
+
+        <article class="project-row reveal tilt-card" data-project="avuna">
+          <div class="project-index">03</div>
+          <button class="project-media project-open" type="button" data-modal="avuna" aria-label="Open AVUNA project details">
+            <img src="assets/project-avuna.webp" alt="AVUNA verified help discovery platform homepage" loading="lazy">
+            <span class="media-overlay">See product direction ↗</span>
+          </button>
+          <div class="project-copy">
+            <div class="project-topline"><span>Public-help platform</span><span>In progress</span></div>
+            <h3>AVUNA</h3>
+            <p>A verified help-discovery platform designed to make trusted resources, emergency contacts and support information easier to find across Nigeria.</p>
+            <div class="project-tags"><span>Next.js</span><span>TypeScript</span><span>Supabase</span><span>Tailwind CSS</span></div>
+            <div class="project-links"><a href="https://github.com/agbejuledev-dev" target="_blank" rel="noopener">Follow build ↗</a><button class="text-button project-open" type="button" data-modal="avuna">Details ↗</button></div>
+          </div>
+        </article>
+
+        <article class="project-row reveal tilt-card project-reverse" data-project="kodecamp">
+          <div class="project-index">04</div>
+          <button class="project-media project-open" type="button" data-modal="kodecamp" aria-label="Open KodeCamp E-Commerce project details">
+            <img src="assets/project-ecommerce.webp" alt="KodeCamp e-commerce storefront homepage" loading="lazy">
+            <span class="media-overlay">Open project ↗</span>
+          </button>
+          <div class="project-copy">
+            <div class="project-topline"><span>E-commerce</span><span>2026</span></div>
+            <h3>KodeCamp E-Commerce</h3>
+            <p>A responsive multi-page storefront with authentication, protected routes, shared Redux state, forms and complete shopping workflows.</p>
+            <div class="project-tags"><span>React</span><span>Redux Toolkit</span><span>Firebase Auth</span><span>React Router</span></div>
+            <div class="project-links"><a href="https://github.com/agbejuledev-dev" target="_blank" rel="noopener">GitHub profile ↗</a><button class="text-button project-open" type="button" data-modal="kodecamp">Details ↗</button></div>
+          </div>
+        </article>
+
+        <article class="project-row reveal tilt-card" data-project="enrollment">
+          <div class="project-index">05</div>
+          <a class="project-media" href="https://github.com/agbejuledev-dev/kodecamp-enrollment-portal" target="_blank" rel="noopener" aria-label="Open KodeCamp Enrollment Portal repository">
+            <img src="assets/project-enrollment.webp" alt="KodeCamp Enrollment Portal student roster dashboard" loading="lazy">
+            <span class="media-overlay">View repository ↗</span>
+          </a>
+          <div class="project-copy">
+            <div class="project-topline"><span>Education workflow</span><span>2026</span></div>
+            <h3>KodeCamp Enrollment Portal</h3>
+            <p>A registration and administration experience built around structured forms, reusable interface patterns and responsive user flows.</p>
+            <div class="project-tags"><span>React</span><span>Forms</span><span>Authentication</span><span>Vercel</span></div>
+            <div class="project-links"><a href="https://github.com/agbejuledev-dev/kodecamp-enrollment-portal" target="_blank" rel="noopener">Repository ↗</a></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="project-archive reveal">
+        <div><span>Beyond the highlights</span><strong>Five flagship builds from a portfolio of 10+ projects.</strong></div>
+        <p>More experiments, client-style builds and product work live on GitHub.</p>
+        <a class="magnetic" href="https://github.com/agbejuledev-dev?tab=repositories" target="_blank" rel="noopener">Explore the full archive <b>↗</b></a>
+      </div>
+    </section>
+
+    <section class="section experience-section" id="experience">
+      <div class="section-head reveal">
+        <div><p class="index-label">03 / Experience</p><h2>Where I learned to build, lead and deliver.</h2></div>
+        <p>A clear record of independent product work, structured training and frontend leadership in campus developer communities.</p>
+      </div>
+
+      <div class="experience-timeline" aria-label="Professional experience and training timeline">
+        <article class="experience-entry reveal">
+          <div class="experience-date"><strong>2023—Present</strong><span>Independent practice</span></div>
+          <div class="experience-node" aria-hidden="true"></div>
+          <div class="experience-content">
+            <div class="experience-heading"><div><p class="eyebrow">Product development</p><h3>Frontend & Software Developer</h3><h4>Independent and project-based work</h4></div><span class="experience-badge">Ongoing</span></div>
+            <p>Build and deploy responsive applications, dashboards, authentication workflows, API-connected interfaces and full product experiences across healthcare, education, blockchain, public services and e-commerce.</p>
+            <div class="experience-tags"><span>React</span><span>Next.js</span><span>TypeScript</span><span>APIs</span><span>Deployment</span></div>
+          </div>
+        </article>
+
+        <article class="experience-entry reveal">
+          <div class="experience-date"><strong>2026</strong><span>Professional training</span></div>
+          <div class="experience-node" aria-hidden="true"></div>
+          <div class="experience-content">
+            <div class="experience-heading"><div><p class="eyebrow">Frontend bootcamp</p><h3>KodeCamp React Development Bootcamp</h3><h4>KodeCamp</h4></div><span class="experience-badge">Completed</span></div>
+            <p>Completed practical React training and built production-style projects, including a multi-page e-commerce application and an enrollment administration portal with responsive interfaces, authentication, state management and reusable components.</p>
+            <div class="experience-tags"><span>React</span><span>Redux Toolkit</span><span>Firebase Auth</span><span>Responsive UI</span></div>
+          </div>
+        </article>
+
+        <article class="experience-entry reveal">
+          <div class="experience-date"><strong>2025</strong><span>Leadership</span></div>
+          <div class="experience-node" aria-hidden="true"></div>
+          <div class="experience-content">
+            <div class="experience-heading"><div><p class="eyebrow">Developer community</p><h3>Assistant Frontend Team Lead</h3><h4>Google Developers — LAUTECH Campus Chapter</h4></div></div>
+            <p>Supported frontend planning and coordination, helped members turn ideas into responsive interfaces, contributed to peer learning and strengthened collaboration across the campus developer community.</p>
+          </div>
+        </article>
+
+        <article class="experience-entry reveal">
+          <div class="experience-date"><strong>2025</strong><span>Leadership</span></div>
+          <div class="experience-node" aria-hidden="true"></div>
+          <div class="experience-content">
+            <div class="experience-heading"><div><p class="eyebrow">Campus team</p><h3>Frontend Team Lead</h3><h4>Cowrywise LAUTECH Campus</h4></div></div>
+            <p>Led frontend planning and task coordination, reviewed interface work, supported debugging and Git collaboration, and helped the team maintain consistent delivery standards.</p>
+          </div>
+        </article>
+
+        <article class="experience-entry reveal">
+          <div class="experience-date"><strong>2023—2024</strong><span>Community</span></div>
+          <div class="experience-node" aria-hidden="true"></div>
+          <div class="experience-content">
+            <div class="experience-heading"><div><p class="eyebrow">Developer community</p><h3>Member</h3><h4>Google Developers — LAUTECH Campus Chapter</h4></div></div>
+            <p>Participated in technical learning, developer activities and peer collaboration while strengthening practical frontend development and problem-solving skills.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section skills-section" id="skills">
+      <div class="skills-shell reveal">
+        <div class="skills-intro">
+          <p class="index-label">04 / Skills</p>
+          <h2>Tools I use to move ideas forward.</h2>
+          <p>My strongest work combines thoughtful interfaces, reliable application logic and disciplined delivery.</p>
+          <div class="skills-proof"><strong>10+</strong><span>projects across healthcare, education, public help, blockchain and commerce.</span></div>
+        </div>
+        <div class="skills-grid skills-grid-v2">
+          <article class="skill-block featured-skill"><span>01 / Core</span><h3>Frontend engineering</h3><div class="skill-chips"><b>React</b><b>Next.js</b><b>TypeScript</b><b>JavaScript</b><b>HTML5</b><b>CSS3</b><b>Tailwind CSS</b></div><p>Responsive interfaces, reusable components, accessible interaction patterns and polished product experiences.</p></article>
+          <article class="skill-block"><span>02 / Systems</span><h3>Application logic</h3><div class="skill-chips"><b>Redux Toolkit</b><b>Context API</b><b>React Router</b><b>Hooks</b><b>Forms</b><b>Authentication</b></div></article>
+          <article class="skill-block"><span>03 / Data</span><h3>Backend & integration</h3><div class="skill-chips"><b>Node.js</b><b>Express</b><b>REST APIs</b><b>Supabase</b><b>MySQL</b><b>PostgreSQL</b><b>Firebase</b></div></article>
+          <article class="skill-block"><span>04 / Ship</span><h3>Quality & delivery</h3><div class="skill-chips"><b>Git</b><b>GitHub</b><b>Vercel</b><b>Railway</b><b>Testing</b><b>Debugging</b><b>Documentation</b></div></article>
         </div>
       </div>
+    </section>
 
-      <!-- Project 3 -->
-      <div class="project-card">
-        <img src="assets/Tree of eden.png" alt="An e-commerce website" class="project-image" />
-        <div class="project-content">
-          <h3 class="project-title">Tree of Eden Foods & Spices</h3>
-          <p class="project-description">A responsive e-commerce website built with HTML, CSS, and JavaScript to enhance user interface.</p>
-          <div class="project-technologies">
-            <span class="tech-badge">HTML5</span>
-            <span class="tech-badge">CSS3</span>
-            <span class="tech-badge">JavaScript</span>
-          </div>
-          <div class="project-links">
-            <a href="https://github.com/Tbanjo15" class="project-link"><i class="fas fa-code"></i> Code</a>
-            <a href="https://tree-of-eden-three.vercel.app/" class="project-link"><i class="fas fa-external-link-alt"></i> Live Demo</a>
-          </div>
+    <section class="section contact-section" id="contact">
+      <div class="contact-shell reveal">
+        <p class="index-label">05 / Contact</p>
+        <h2>Let’s build something people can rely on.</h2>
+        <p>I’m open to worldwide remote roles, relocation opportunities, focused contracts and engineering teams where I can contribute and grow.</p>
+        <div class="contact-actions">
+          <a class="button button-light magnetic" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=agbejule.dev@gmail.com&amp;su=Portfolio%20Enquiry&amp;body=Hello%20Oluwatobiloba%2C%0A%0A" target="_blank" rel="noopener">Start a conversation <b>↗</b></a>
+          <button class="copy-email magnetic" id="copyEmail" type="button" data-email="agbejule.dev@gmail.com">Copy email</button>
+        </div>
+        <div class="contact-details">
+          <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=agbejule.dev@gmail.com&amp;su=Portfolio%20Enquiry&amp;body=Hello%20Oluwatobiloba%2C%0A%0A" target="_blank" rel="noopener">agbejule.dev@gmail.com</a>
+          <a href="tel:+2347085710513">+234 708 571 0513</a>
+          <a href="https://github.com/agbejuledev-dev" target="_blank" rel="noopener">github.com/agbejuledev-dev ↗</a>
         </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
+  </main>
 
-      <div class="portfolio-footer">
-        <a href="https://github.com/Tbanjo15" class="btn btn-primary">
-          <i class="fab fa-github"></i> View All Projects on GitHub
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Contact Section -->
-  <section id="contact" class="contact">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title gradient-text">Get In Touch</h2>
-        <p class="section-subtitle">Have a project in mind? Let's work together to bring your ideas to life.</p>
-      </div>
-      <div class="contact-content">
-        <div class="contact-info">
-          <div class="contact-item">
-            <div class="contact-icon"><i class="fas fa-envelope"></i></div>
-            <div class="contact-details">
-              <h3>Email</h3><p>Agbejule@developer.com</p>
-            </div>
-          </div>
-          <div class="contact-item">
-            <div class="contact-icon"><i class="fas fa-phone"></i></div>
-            <div class="contact-details">
-              <h3>Phone</h3><p>+(234) 9155663772</p>
-            </div>
-          </div>
-          <div class="contact-item">
-            <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
-            <div class="contact-details">
-              <h3>Location</h3><p>Ibadan, Nigeria.</p>
-            </div>
-          </div>
-          <div class="social-links">
-            <h3>Follow Me</h3>
-            <div class="social-icons">
-              <a href="https://www.linkedin.com/in/oluwatobiloba-agbejule-462237253/" class="social-link"><i class="fab fa-linkedin"></i></a>
-              <a href="https://github.com/Tbanjo15" class="social-link"><i class="fab fa-github"></i></a>
-            </div>
-          </div>
-        </div>
-       <form class="contact-form" id="contact-form" method="POST">
-  <div class="form-group">
-    <label for="name">Full Name</label>
-    <input type="text" id="name" name="name" required />
-    <span class="error-message" id="name-error"></span>
-  </div>
-
-  <div class="form-group">
-    <label for="email">Email Address</label>
-    <input type="email" id="email" name="email" required />
-    <span class="error-message" id="email-error"></span>
-  </div>
-
-  <div class="form-group">
-    <label for="subject">Subject</label>
-    <input type="text" id="subject" name="subject" required />
-    <span class="error-message" id="subject-error"></span>
-  </div>
-
-  <div class="form-group">
-    <label for="message">Message</label>
-    <textarea id="message" name="message" rows="5" required></textarea>
-    <span class="error-message" id="message-error"></span>
-  </div>
-
-  <button type="submit" class="btn btn-primary">Send Message</button>
-</form>
-
-
-      </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-content">
-        <div class="footer-text">
-          <p>&copy; 2025 Oluwatobiloba Agbejule. All rights reserved.</p>
-        </div>
-        <div class="footer-links">
-          <a href="#">Privacy Policy</a>
-          <a href="#">Terms of Service</a>
-        </div>
-      </div>
-    </div>
+  <footer>
+    <span>© <b id="currentYear"></b> Oluwatobiloba Agbejule</span>
+    <span>Designed with purpose. Built with care.</span>
+    <a href="#top">Back to top ↑</a>
   </footer>
 
-  <!-- Toast Notification -->
-  <div class="toast" id="toast">
-    <div class="toast-content">
-      <span class="toast-message" id="toast-message"></span>
-      <button class="toast-close" id="toast-close">
-        <i class="fas fa-times"></i>
-      </button>
-    </div>
-  </div>
+  <dialog class="project-modal" id="projectModal" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalClose" type="button" aria-label="Close project details">×</button>
+    <div class="modal-media"><img id="modalImage" src="" alt=""></div>
+    <div class="modal-copy"><p class="eyebrow" id="modalEyebrow"></p><h2 id="modalTitle"></h2><p id="modalDescription"></p><div class="modal-points" id="modalPoints"></div><a id="modalLink" href="#" target="_blank" rel="noopener">Open GitHub ↗</a></div>
+  </dialog>
 
-  <!-- JavaScript -->
-  <script src="script.js"></script>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js?v=8"></script>
 </body>
 </html>
