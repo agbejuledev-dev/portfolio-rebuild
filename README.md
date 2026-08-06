@@ -6,7 +6,7 @@ A responsive, interactive portfolio for a frontend and software developer.
 - Full-screen desktop hero and responsive mobile layouts
 - Current portrait in the hero and header avatar
 - Rotating hero statements with a polished five-second blur-and-slide transition and click-to-switch interaction
-- Five real product screenshots: CloudEHR NG, CertChain Nigeria, AVUNA, KodeCamp E-Commerce and KodeCamp Enrollment Portal
+- Six real product screenshots: ResolveDesk, CloudEHR NG, CertChain Nigeria, AVUNA, KodeCamp E-Commerce and KodeCamp Enrollment Portal
 - A 10+ project portfolio summary and GitHub archive link
 - Interactive project modals, reveal animations, cursor lighting, parallax and tilt effects
 - Experience, skills, contact details and downloadable résumé
@@ -27,3 +27,10 @@ This is a static website. Upload the complete folder to GitHub and import the re
 
 ## v8 headline fix
 The rotating hero now uses a sequential curtain transition: the current statement fully exits before the new statement is revealed. No incoming and outgoing words are layered together.
+
+
+## v9 ResolveDesk update
+- Added ResolveDesk as the lead featured project.
+- Added direct live-demo and GitHub repository links.
+- Added a custom support-dashboard project preview.
+- Updated featured-project numbering and archive summary.

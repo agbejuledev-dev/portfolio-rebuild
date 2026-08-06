@@ -171,6 +171,7 @@ footer{width:min(calc(100% - 56px),var(--container));margin:0 auto;padding:0 0 4
 .hero-rotation-meta span:first-child { color:var(--lime); }
 .hero-rotation-meta span+span::before { margin-right:14px; color:#343a44; content:"/"; }
 .project-media img { object-position:center top; }
+.project-row[data-project="resolvedesk"] .project-media img { object-position:center top; }
 .project-row[data-project="cloudehr"] .project-media img { object-position:center center; }
 .project-row[data-project="certchain"] .project-media img { object-position:center top; }
 .project-row[data-project="avuna"] .project-media img { object-position:center top; }
