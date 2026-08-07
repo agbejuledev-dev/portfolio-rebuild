@@ -11,9 +11,29 @@ const heroArt = document.getElementById('heroArt');
 const modal = document.getElementById('projectModal');
 const modalClose = document.getElementById('modalClose');
 
-currentYear.textContent = new Date().getFullYear();
+function logError(context, error) {
+  console.error(`[portfolio] ${context}`, error);
+}
+
+function initModule(name, run) {
+  try {
+    run();
+  } catch (error) {
+    logError(`failed to initialise ${name}`, error);
+  }
+}
+
+function requireElement(element, name) {
+  if (!element) throw new Error(`Missing required element: ${name}`);
+  return element;
+}
+
+initModule('footer year', () => {
+  requireElement(currentYear, '#currentYear').textContent = String(new Date().getFullYear());
+});
 
 function closeMenu() {
+  if (!menuToggle || !navLinks) return;
   menuToggle.classList.remove('active');
   menuToggle.setAttribute('aria-expanded', 'false');
   menuToggle.setAttribute('aria-label', 'Open menu');
@@ -21,96 +41,152 @@ function closeMenu() {
   body.classList.remove('menu-open');
 }
 
-menuToggle.addEventListener('click', () => {
-  const open = navLinks.classList.toggle('open');
-  menuToggle.classList.toggle('active', open);
-  menuToggle.setAttribute('aria-expanded', String(open));
-  menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  body.classList.toggle('menu-open', open);
+initModule('nav menu', () => {
+  requireElement(menuToggle, '#menuToggle');
+  requireElement(navLinks, '#navLinks');
+
+  menuToggle.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('open');
+    menuToggle.classList.toggle('active', open);
+    menuToggle.setAttribute('aria-expanded', String(open));
+    menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    body.classList.toggle('menu-open', open);
+  });
+
+  document.querySelectorAll('.nav-links a').forEach((link) => link.addEventListener('click', closeMenu));
 });
 
-document.querySelectorAll('.nav-links a').forEach((link) => link.addEventListener('click', closeMenu));
-
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') {
-    closeMenu();
-    if (modal.open) modal.close();
-  }
+  if (event.key !== 'Escape') return;
+  closeMenu();
+  closeProjectModal();
 });
 
 function updateScrollUI() {
   const max = document.documentElement.scrollHeight - innerHeight;
   const amount = max > 0 ? (scrollY / max) * 100 : 0;
-  progress.style.width = `${amount}%`;
-  header.classList.toggle('scrolled', scrollY > 26);
+  if (progress) progress.style.width = `${amount}%`;
+  if (header) header.classList.toggle('scrolled', scrollY > 26);
 }
-window.addEventListener('scroll', updateScrollUI, { passive: true });
-updateScrollUI();
 
-const sections = [...document.querySelectorAll('section[id]')];
-const navAnchors = [...document.querySelectorAll('.nav-links a')];
-const sectionObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (!entry.isIntersecting) return;
-    navAnchors.forEach((anchor) => anchor.classList.toggle('active', anchor.getAttribute('href') === `#${entry.target.id}`));
-  });
-}, { rootMargin: '-35% 0px -55%', threshold: 0 });
-sections.forEach((section) => sectionObserver.observe(section));
+initModule('scroll UI', () => {
+  requireElement(progress, '#scrollProgress');
+  requireElement(header, '.site-header');
+  window.addEventListener('scroll', updateScrollUI, { passive: true });
+  updateScrollUI();
+});
 
-const revealObserver = new IntersectionObserver((entries, observer) => {
-  entries.forEach((entry) => {
-    if (!entry.isIntersecting) return;
-    entry.target.classList.add('visible');
-    observer.unobserve(entry.target);
-  });
-}, { threshold: 0.12 });
-document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+initModule('section and reveal observers', () => {
+  if (typeof IntersectionObserver !== 'function') {
+    throw new Error('IntersectionObserver is unsupported in this browser');
+  }
+
+  const navAnchors = [...document.querySelectorAll('.nav-links a')];
+  const sectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      navAnchors.forEach((anchor) => anchor.classList.toggle('active', anchor.getAttribute('href') === `#${entry.target.id}`));
+    });
+  }, { rootMargin: '-35% 0px -55%', threshold: 0 });
+  document.querySelectorAll('section[id]').forEach((section) => sectionObserver.observe(section));
+
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+});
 
 function showToast(message) {
+  if (!toast) {
+    logError('cannot show toast, #toast is missing', new Error(message));
+    return;
+  }
   toast.textContent = message;
   toast.classList.add('show');
   clearTimeout(showToast.timer);
   showToast.timer = setTimeout(() => toast.classList.remove('show'), 2300);
 }
 
-copyEmail.addEventListener('click', async () => {
-  const email = copyEmail.dataset.email;
+function copyWithExecCommand(text) {
+  const input = document.createElement('input');
+  input.value = text;
+  input.setAttribute('readonly', '');
+  document.body.appendChild(input);
   try {
-    await navigator.clipboard.writeText(email);
-  } catch {
-    const input = document.createElement('input');
-    input.value = email;
-    document.body.appendChild(input);
     input.select();
-    document.execCommand('copy');
+    if (!document.execCommand('copy')) {
+      throw new Error('document.execCommand("copy") reported failure');
+    }
+  } finally {
     input.remove();
   }
-  showToast('Email copied.');
+}
+
+initModule('copy email', () => {
+  requireElement(copyEmail, '#copyEmail');
+
+  copyEmail.addEventListener('click', async () => {
+    const email = copyEmail.dataset.email;
+    if (!email) {
+      logError('copy email failed', new Error('#copyEmail is missing its data-email value'));
+      showToast('Email address unavailable.');
+      return;
+    }
+
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard API is unavailable');
+      await navigator.clipboard.writeText(email);
+      showToast('Email copied.');
+      return;
+    } catch (clipboardError) {
+      logError('clipboard copy failed, trying execCommand fallback', clipboardError);
+    }
+
+    try {
+      copyWithExecCommand(email);
+      showToast('Email copied.');
+    } catch (fallbackError) {
+      logError('execCommand copy fallback failed', fallbackError);
+      showToast(`Copy failed. Email: ${email}`);
+    }
+  });
 });
 
 if (matchMedia('(pointer:fine)').matches) {
-  document.addEventListener('pointermove', (event) => {
-    document.documentElement.style.setProperty('--mouse-x', `${event.clientX}px`);
-    document.documentElement.style.setProperty('--mouse-y', `${event.clientY}px`);
-    cursorGlow.style.left = `${event.clientX}px`;
-    cursorGlow.style.top = `${event.clientY}px`;
-  });
+  initModule('cursor glow', () => {
+    requireElement(cursorGlow, '.cursor-glow');
 
-  document.querySelectorAll('a,button,.project-media').forEach((el) => {
-    el.addEventListener('pointerenter', () => cursorGlow.classList.add('active'));
-    el.addEventListener('pointerleave', () => cursorGlow.classList.remove('active'));
-  });
+    document.addEventListener('pointermove', (event) => {
+      document.documentElement.style.setProperty('--mouse-x', `${event.clientX}px`);
+      document.documentElement.style.setProperty('--mouse-y', `${event.clientY}px`);
+      cursorGlow.style.left = `${event.clientX}px`;
+      cursorGlow.style.top = `${event.clientY}px`;
+    });
 
-  heroArt.addEventListener('pointermove', (event) => {
-    const rect = heroArt.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    heroArt.querySelectorAll('[data-depth]').forEach((panel) => {
-      const depth = Number(panel.dataset.depth);
-      panel.style.transform = `translate3d(${x * 18 * depth}px, ${y * 14 * depth}px, 0)`;
+    document.querySelectorAll('a,button,.project-media').forEach((el) => {
+      el.addEventListener('pointerenter', () => cursorGlow.classList.add('active'));
+      el.addEventListener('pointerleave', () => cursorGlow.classList.remove('active'));
     });
   });
-  heroArt.addEventListener('pointerleave', () => heroArt.querySelectorAll('[data-depth]').forEach((panel) => panel.style.transform = ''));
+
+  initModule('hero parallax', () => {
+    requireElement(heroArt, '#heroArt');
+
+    heroArt.addEventListener('pointermove', (event) => {
+      const rect = heroArt.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      heroArt.querySelectorAll('[data-depth]').forEach((panel) => {
+        const depth = Number(panel.dataset.depth);
+        panel.style.transform = `translate3d(${x * 18 * depth}px, ${y * 14 * depth}px, 0)`;
+      });
+    });
+    heroArt.addEventListener('pointerleave', () => heroArt.querySelectorAll('[data-depth]').forEach((panel) => panel.style.transform = ''));
+  });
 
   document.querySelectorAll('.tilt-card').forEach((card) => {
     card.addEventListener('pointermove', (event) => {
@@ -163,32 +239,65 @@ const projects = {
   }
 };
 
-function openProjectModal(key) {
-  const project = projects[key];
-  if (!project) return;
-  document.getElementById('modalEyebrow').textContent = project.eyebrow;
-  document.getElementById('modalTitle').textContent = project.title;
-  document.getElementById('modalDescription').textContent = project.description;
-  const image = document.getElementById('modalImage');
-  image.src = project.image;
-  image.alt = project.alt;
-  document.getElementById('modalPoints').innerHTML = project.points.map((point) => `<span>${point}</span>`).join('');
-  document.getElementById('modalLink').href = project.link;
-  modal.showModal();
+function closeProjectModal() {
+  if (!modal?.open) return;
+  try {
+    modal.close();
+  } catch (error) {
+    logError('failed to close the project modal', error);
+  }
 }
 
-document.querySelectorAll('.project-open').forEach((button) => button.addEventListener('click', () => openProjectModal(button.dataset.modal)));
-modalClose.addEventListener('click', () => modal.close());
-modal.addEventListener('click', (event) => {
-  const rect = modal.getBoundingClientRect();
-  const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
-  if (outside) modal.close();
+function fillProjectModal(project) {
+  requireElement(document.getElementById('modalEyebrow'), '#modalEyebrow').textContent = project.eyebrow;
+  requireElement(document.getElementById('modalTitle'), '#modalTitle').textContent = project.title;
+  requireElement(document.getElementById('modalDescription'), '#modalDescription').textContent = project.description;
+
+  const image = requireElement(document.getElementById('modalImage'), '#modalImage');
+  image.onerror = () => logError('project modal image failed to load', new Error(project.image));
+  image.src = project.image;
+  image.alt = project.alt;
+
+  const points = requireElement(document.getElementById('modalPoints'), '#modalPoints');
+  points.replaceChildren(...project.points.map((point) => {
+    const span = document.createElement('span');
+    span.textContent = point;
+    return span;
+  }));
+
+  requireElement(document.getElementById('modalLink'), '#modalLink').href = project.link;
+}
+
+function openProjectModal(key) {
+  try {
+    const project = projects[key];
+    if (!project) throw new Error(`Unknown project key: ${String(key)}`);
+    requireElement(modal, '#projectModal');
+    if (typeof modal.showModal !== 'function') throw new Error('<dialog> is unsupported in this browser');
+
+    fillProjectModal(project);
+    if (!modal.open) modal.showModal();
+  } catch (error) {
+    logError('failed to open the project modal', error);
+    showToast('That project could not be opened.');
+  }
+}
+
+initModule('project modal', () => {
+  requireElement(modal, '#projectModal');
+  requireElement(modalClose, '#modalClose');
+
+  document.querySelectorAll('.project-open').forEach((button) => button.addEventListener('click', () => openProjectModal(button.dataset.modal)));
+  modalClose.addEventListener('click', closeProjectModal);
+  modal.addEventListener('click', (event) => {
+    const rect = modal.getBoundingClientRect();
+    const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+    if (outside) closeProjectModal();
+  });
 });
 
-
-
 const canvas = document.getElementById('ambientCanvas');
-const ctx = canvas.getContext('2d');
+const ctx = canvas?.getContext('2d') ?? null;
 let particles = [];
 let animationFrame;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -212,9 +321,22 @@ let heroMessageIndex = 0;
 let heroRotationTimer = null;
 let heroTransitioning = false;
 
+function missingHeroElements() {
+  return Object.entries({
+    '#heroRole': heroRole,
+    '#heroTitle': heroTitle,
+    '#heroStatementLead': heroStatementLead,
+    '#heroStatementAccent': heroStatementAccent,
+    '#heroRotationCounter': heroRotationCounter
+  }).filter(([, element]) => !element).map(([name]) => name);
+}
+
 function setHeroMessage(index) {
   const message = heroMessages[index];
-  if (!message || !heroRole || !heroTitle || !heroStatementLead || !heroStatementAccent || !heroRotationCounter) return;
+  if (!message) throw new Error(`No hero message at index ${index}`);
+
+  const missing = missingHeroElements();
+  if (missing.length) throw new Error(`Missing required elements: ${missing.join(', ')}`);
 
   heroRole.textContent = message.role;
   heroStatementLead.textContent = message.lead;
@@ -223,9 +345,14 @@ function setHeroMessage(index) {
   heroRotationCounter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(heroMessages.length).padStart(2, '0')}`;
 }
 
+function heroProgressAnimations() {
+  if (!heroRotationProgress || typeof heroRotationProgress.getAnimations !== 'function') return [];
+  return heroRotationProgress.getAnimations();
+}
+
 function restartHeroProgress() {
   if (!heroRotationProgress) return;
-  heroRotationProgress.getAnimations().forEach((animation) => animation.cancel());
+  heroProgressAnimations().forEach((animation) => animation.cancel());
   heroRotationProgress.style.transform = 'scaleX(0)';
 
   if (reduceMotion || typeof heroRotationProgress.animate !== 'function') {
@@ -240,12 +367,18 @@ function restartHeroProgress() {
 }
 
 function waitForAnimation(animation) {
-  return animation.finished.catch(() => undefined);
+  // An aborted animation is expected (the hero can be advanced mid-transition).
+  return animation.finished.catch((error) => {
+    if (error?.name !== 'AbortError') logError('hero animation did not finish', error);
+  });
 }
 
 async function renderHeroMessage(index, animate = true) {
   const message = heroMessages[index];
-  if (!message || !heroRole || !heroTitle || !heroStatementLead || !heroStatementAccent || !heroRotationCounter) return;
+  if (!message) throw new Error(`No hero message at index ${index}`);
+
+  const missing = missingHeroElements();
+  if (missing.length) throw new Error(`Missing required elements: ${missing.join(', ')}`);
   if (heroTransitioning) return;
 
   if (!animate || reduceMotion || typeof heroTitle.animate !== 'function') {
@@ -257,6 +390,18 @@ async function renderHeroMessage(index, animate = true) {
   heroTransitioning = true;
   heroTitle.classList.add('is-transitioning');
 
+  try {
+    await animateHeroMessage(index);
+  } finally {
+    heroTitle.removeAttribute('style');
+    heroRole.removeAttribute('style');
+    heroTitle.classList.remove('is-transitioning');
+    heroTransitioning = false;
+    restartHeroProgress();
+  }
+}
+
+async function animateHeroMessage(index) {
   const titleOut = heroTitle.animate(
     [
       { opacity: 1, transform: 'translateY(0)', clipPath: 'inset(0 0 0 0)' },
@@ -308,17 +453,15 @@ async function renderHeroMessage(index, animate = true) {
 
   titleIn.cancel();
   roleIn.cancel();
-  heroTitle.removeAttribute('style');
-  heroRole.removeAttribute('style');
-  heroTitle.classList.remove('is-transitioning');
-  heroTransitioning = false;
-  restartHeroProgress();
 }
 
 function advanceHeroMessage() {
   if (heroTransitioning) return;
   heroMessageIndex = (heroMessageIndex + 1) % heroMessages.length;
-  renderHeroMessage(heroMessageIndex, true);
+  renderHeroMessage(heroMessageIndex, true).catch((error) => {
+    logError('hero message transition failed', error);
+    initModule('hero message fallback', () => setHeroMessage(heroMessageIndex));
+  });
 }
 
 function startHeroRotation() {
@@ -327,33 +470,36 @@ function startHeroRotation() {
   restartHeroProgress();
 }
 
-setHeroMessage(heroMessageIndex);
-startHeroRotation();
-
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    window.clearInterval(heroRotationTimer);
-    heroRotationProgress?.getAnimations().forEach((animation) => animation.pause());
-  } else {
-    startHeroRotation();
-  }
-});
-
-heroTitle?.addEventListener('click', () => {
-  advanceHeroMessage();
+initModule('hero rotation', () => {
+  setHeroMessage(heroMessageIndex);
   startHeroRotation();
-});
 
-heroTitle?.addEventListener('keydown', (event) => {
-  if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      window.clearInterval(heroRotationTimer);
+      heroProgressAnimations().forEach((animation) => animation.pause());
+    } else {
+      startHeroRotation();
+    }
+  });
+
+  heroTitle.addEventListener('click', () => {
     advanceHeroMessage();
     startHeroRotation();
-  }
+  });
+
+  heroTitle.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      advanceHeroMessage();
+      startHeroRotation();
+    }
+  });
 });
 
 
 function resizeCanvas() {
+  if (!canvas || !ctx) return;
   const dpr = Math.min(devicePixelRatio || 1, 1.7);
   canvas.width = innerWidth * dpr;
   canvas.height = innerHeight * dpr;
@@ -371,6 +517,18 @@ function resizeCanvas() {
 }
 
 function drawCanvas() {
+  if (!ctx) return;
+  try {
+    paintParticles();
+  } catch (error) {
+    logError('ambient canvas frame failed, stopping the animation', error);
+    cancelAnimationFrame(animationFrame);
+    return;
+  }
+  animationFrame = requestAnimationFrame(drawCanvas);
+}
+
+function paintParticles() {
   ctx.clearRect(0, 0, innerWidth, innerHeight);
   particles.forEach((p, index) => {
     p.x += p.vx; p.y += p.vy;
@@ -382,8 +540,14 @@ function drawCanvas() {
       if (dist < 100) { ctx.beginPath(); ctx.strokeStyle = `rgba(91,124,255,${(1-dist/100)*.045})`; ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke(); }
     }
   });
-  animationFrame = requestAnimationFrame(drawCanvas);
 }
-resizeCanvas();
-if (!reduceMotion) drawCanvas(); else { drawCanvas(); cancelAnimationFrame(animationFrame); }
-window.addEventListener('resize', resizeCanvas);
+
+initModule('ambient canvas', () => {
+  requireElement(canvas, '#ambientCanvas');
+  if (!ctx) throw new Error('Could not acquire a 2d context for #ambientCanvas');
+
+  resizeCanvas();
+  drawCanvas();
+  if (reduceMotion) cancelAnimationFrame(animationFrame);
+  window.addEventListener('resize', resizeCanvas);
+});
