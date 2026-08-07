@@ -172,7 +172,12 @@ function openProjectModal(key) {
   const image = document.getElementById('modalImage');
   image.src = project.image;
   image.alt = project.alt;
-  document.getElementById('modalPoints').innerHTML = project.points.map((point) => `<span>${point}</span>`).join('');
+  const points = document.getElementById('modalPoints');
+  points.replaceChildren(...project.points.map((point) => {
+    const span = document.createElement('span');
+    span.textContent = point;
+    return span;
+  }));
   document.getElementById('modalLink').href = project.link;
   modal.showModal();
 }
