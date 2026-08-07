@@ -1,17 +1,20 @@
-const body = document.body;
-const header = document.querySelector('.site-header');
-const progress = document.getElementById('scrollProgress');
-const menuToggle = document.getElementById('menuToggle');
-const navLinks = document.getElementById('navLinks');
-const copyEmail = document.getElementById('copyEmail');
-const toast = document.getElementById('toast');
-const currentYear = document.getElementById('currentYear');
-const cursorGlow = document.querySelector('.cursor-glow');
-const heroArt = document.getElementById('heroArt');
-const modal = document.getElementById('projectModal');
-const modalClose = document.getElementById('modalClose');
+import { byId, on, onEach, qs, qsa, setText, toggleClass } from './js/dom.js';
+import { bindPointerTransform, hasFinePointer } from './js/pointer.js';
+import { applyStyles, canAnimate, nextFrame, playKeyframes, reduceMotion, settleAnimations } from './js/motion.js';
 
-currentYear.textContent = new Date().getFullYear();
+const body = document.body;
+const header = qs('.site-header');
+const progress = byId('scrollProgress');
+const menuToggle = byId('menuToggle');
+const navLinks = byId('navLinks');
+const copyEmail = byId('copyEmail');
+const toast = byId('toast');
+const cursorGlow = qs('.cursor-glow');
+const heroArt = byId('heroArt');
+const modal = byId('projectModal');
+const modalClose = byId('modalClose');
+
+setText('currentYear', new Date().getFullYear());
 
 function closeMenu() {
   menuToggle.classList.remove('active');
@@ -21,7 +24,7 @@ function closeMenu() {
   body.classList.remove('menu-open');
 }
 
-menuToggle.addEventListener('click', () => {
+on(menuToggle, 'click', () => {
   const open = navLinks.classList.toggle('open');
   menuToggle.classList.toggle('active', open);
   menuToggle.setAttribute('aria-expanded', String(open));
@@ -29,9 +32,10 @@ menuToggle.addEventListener('click', () => {
   body.classList.toggle('menu-open', open);
 });
 
-document.querySelectorAll('.nav-links a').forEach((link) => link.addEventListener('click', closeMenu));
+const navAnchors = qsa('.nav-links a');
+onEach(navAnchors, 'click', closeMenu);
 
-document.addEventListener('keydown', (event) => {
+on(document, 'keydown', (event) => {
   if (event.key === 'Escape') {
     closeMenu();
     if (modal.open) modal.close();
@@ -44,18 +48,16 @@ function updateScrollUI() {
   progress.style.width = `${amount}%`;
   header.classList.toggle('scrolled', scrollY > 26);
 }
-window.addEventListener('scroll', updateScrollUI, { passive: true });
+on(window, 'scroll', updateScrollUI, { passive: true });
 updateScrollUI();
 
-const sections = [...document.querySelectorAll('section[id]')];
-const navAnchors = [...document.querySelectorAll('.nav-links a')];
 const sectionObserver = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     if (!entry.isIntersecting) return;
-    navAnchors.forEach((anchor) => anchor.classList.toggle('active', anchor.getAttribute('href') === `#${entry.target.id}`));
+    toggleClass(navAnchors, 'active', (anchor) => anchor.getAttribute('href') === `#${entry.target.id}`);
   });
 }, { rootMargin: '-35% 0px -55%', threshold: 0 });
-sections.forEach((section) => sectionObserver.observe(section));
+qsa('section[id]').forEach((section) => sectionObserver.observe(section));
 
 const revealObserver = new IntersectionObserver((entries, observer) => {
   entries.forEach((entry) => {
@@ -64,16 +66,16 @@ const revealObserver = new IntersectionObserver((entries, observer) => {
     observer.unobserve(entry.target);
   });
 }, { threshold: 0.12 });
-document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+qsa('.reveal').forEach((el) => revealObserver.observe(el));
 
 function showToast(message) {
-  toast.textContent = message;
+  setText(toast, message);
   toast.classList.add('show');
   clearTimeout(showToast.timer);
   showToast.timer = setTimeout(() => toast.classList.remove('show'), 2300);
 }
 
-copyEmail.addEventListener('click', async () => {
+on(copyEmail, 'click', async () => {
   const email = copyEmail.dataset.email;
   try {
     await navigator.clipboard.writeText(email);
@@ -88,49 +90,36 @@ copyEmail.addEventListener('click', async () => {
   showToast('Email copied.');
 });
 
-if (matchMedia('(pointer:fine)').matches) {
-  document.addEventListener('pointermove', (event) => {
+if (hasFinePointer()) {
+  on(document, 'pointermove', (event) => {
     document.documentElement.style.setProperty('--mouse-x', `${event.clientX}px`);
     document.documentElement.style.setProperty('--mouse-y', `${event.clientY}px`);
-    cursorGlow.style.left = `${event.clientX}px`;
-    cursorGlow.style.top = `${event.clientY}px`;
+    applyStyles(cursorGlow, { left: `${event.clientX}px`, top: `${event.clientY}px` });
   });
 
-  document.querySelectorAll('a,button,.project-media').forEach((el) => {
-    el.addEventListener('pointerenter', () => cursorGlow.classList.add('active'));
-    el.addEventListener('pointerleave', () => cursorGlow.classList.remove('active'));
+  qsa('a,button,.project-media').forEach((el) => {
+    on(el, 'pointerenter', () => cursorGlow.classList.add('active'));
+    on(el, 'pointerleave', () => cursorGlow.classList.remove('active'));
   });
 
-  heroArt.addEventListener('pointermove', (event) => {
-    const rect = heroArt.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    heroArt.querySelectorAll('[data-depth]').forEach((panel) => {
+  bindPointerTransform(
+    heroArt,
+    ({ ratioX, ratioY }, panel) => {
       const depth = Number(panel.dataset.depth);
-      panel.style.transform = `translate3d(${x * 18 * depth}px, ${y * 14 * depth}px, 0)`;
-    });
-  });
-  heroArt.addEventListener('pointerleave', () => heroArt.querySelectorAll('[data-depth]').forEach((panel) => panel.style.transform = ''));
+      return `translate3d(${ratioX * 18 * depth}px, ${ratioY * 14 * depth}px, 0)`;
+    },
+    (host) => qsa('[data-depth]', host)
+  );
 
-  document.querySelectorAll('.tilt-card').forEach((card) => {
-    card.addEventListener('pointermove', (event) => {
-      const rect = card.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - 0.5;
-      const y = (event.clientY - rect.top) / rect.height - 0.5;
-      card.style.transform = `perspective(1400px) rotateX(${y * -1.4}deg) rotateY(${x * 1.8}deg)`;
-    });
-    card.addEventListener('pointerleave', () => card.style.transform = '');
-  });
+  qsa('.tilt-card').forEach((card) => bindPointerTransform(
+    card,
+    ({ ratioX, ratioY }) => `perspective(1400px) rotateX(${ratioY * -1.4}deg) rotateY(${ratioX * 1.8}deg)`
+  ));
 
-  document.querySelectorAll('.magnetic').forEach((element) => {
-    element.addEventListener('pointermove', (event) => {
-      const rect = element.getBoundingClientRect();
-      const x = event.clientX - rect.left - rect.width / 2;
-      const y = event.clientY - rect.top - rect.height / 2;
-      element.style.transform = `translate(${x * 0.08}px, ${y * 0.08}px)`;
-    });
-    element.addEventListener('pointerleave', () => element.style.transform = '');
-  });
+  qsa('.magnetic').forEach((element) => bindPointerTransform(
+    element,
+    ({ centerX, centerY }) => `translate(${centerX * 0.08}px, ${centerY * 0.08}px)`
+  ));
 }
 
 const projects = {
@@ -166,32 +155,29 @@ const projects = {
 function openProjectModal(key) {
   const project = projects[key];
   if (!project) return;
-  document.getElementById('modalEyebrow').textContent = project.eyebrow;
-  document.getElementById('modalTitle').textContent = project.title;
-  document.getElementById('modalDescription').textContent = project.description;
-  const image = document.getElementById('modalImage');
+  setText('modalEyebrow', project.eyebrow);
+  setText('modalTitle', project.title);
+  setText('modalDescription', project.description);
+  const image = byId('modalImage');
   image.src = project.image;
   image.alt = project.alt;
-  document.getElementById('modalPoints').innerHTML = project.points.map((point) => `<span>${point}</span>`).join('');
-  document.getElementById('modalLink').href = project.link;
+  byId('modalPoints').innerHTML = project.points.map((point) => `<span>${point}</span>`).join('');
+  byId('modalLink').href = project.link;
   modal.showModal();
 }
 
-document.querySelectorAll('.project-open').forEach((button) => button.addEventListener('click', () => openProjectModal(button.dataset.modal)));
-modalClose.addEventListener('click', () => modal.close());
-modal.addEventListener('click', (event) => {
+qsa('.project-open').forEach((button) => on(button, 'click', () => openProjectModal(button.dataset.modal)));
+on(modalClose, 'click', () => modal.close());
+on(modal, 'click', (event) => {
   const rect = modal.getBoundingClientRect();
   const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
   if (outside) modal.close();
 });
 
-
-
-const canvas = document.getElementById('ambientCanvas');
+const canvas = byId('ambientCanvas');
 const ctx = canvas.getContext('2d');
 let particles = [];
 let animationFrame;
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const heroMessages = [
   { role: 'Product-minded frontend developer', lead: 'I build products.', accent: 'People remember them.' },
@@ -201,26 +187,31 @@ const heroMessages = [
   { role: 'Builder of useful software', lead: 'Real problems.', accent: 'Useful software.' }
 ];
 
-const heroRole = document.getElementById('heroRole');
-const heroTitle = document.getElementById('heroTitle');
-const heroStatementLead = document.getElementById('heroStatementLead');
-const heroStatementAccent = document.getElementById('heroStatementAccent');
-const heroRotationCounter = document.getElementById('heroRotationCounter');
-const heroRotationProgress = document.getElementById('heroRotationProgress');
+const heroRole = byId('heroRole');
+const heroTitle = byId('heroTitle');
+const heroStatementLead = byId('heroStatementLead');
+const heroStatementAccent = byId('heroStatementAccent');
+const heroRotationCounter = byId('heroRotationCounter');
+const heroRotationProgress = byId('heroRotationProgress');
 const HERO_ROTATION_MS = 5000;
 let heroMessageIndex = 0;
 let heroRotationTimer = null;
 let heroTransitioning = false;
 
-function setHeroMessage(index) {
-  const message = heroMessages[index];
-  if (!message || !heroRole || !heroTitle || !heroStatementLead || !heroStatementAccent || !heroRotationCounter) return;
+const heroMessageAt = (index) => {
+  const ready = heroRole && heroTitle && heroStatementLead && heroStatementAccent && heroRotationCounter;
+  return ready ? heroMessages[index] : undefined;
+};
 
-  heroRole.textContent = message.role;
-  heroStatementLead.textContent = message.lead;
-  heroStatementAccent.textContent = message.accent;
+function setHeroMessage(index) {
+  const message = heroMessageAt(index);
+  if (!message) return;
+
+  setText(heroRole, message.role);
+  setText(heroStatementLead, message.lead);
+  setText(heroStatementAccent, message.accent);
   heroTitle.setAttribute('aria-label', `${message.lead} ${message.accent}. Activate to show the next message.`);
-  heroRotationCounter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(heroMessages.length).padStart(2, '0')}`;
+  setText(heroRotationCounter, `${String(index + 1).padStart(2, '0')} / ${String(heroMessages.length).padStart(2, '0')}`);
 }
 
 function restartHeroProgress() {
@@ -228,27 +219,22 @@ function restartHeroProgress() {
   heroRotationProgress.getAnimations().forEach((animation) => animation.cancel());
   heroRotationProgress.style.transform = 'scaleX(0)';
 
-  if (reduceMotion || typeof heroRotationProgress.animate !== 'function') {
+  if (reduceMotion || !canAnimate(heroRotationProgress)) {
     heroRotationProgress.style.transform = 'scaleX(1)';
     return;
   }
 
-  heroRotationProgress.animate(
+  playKeyframes(
+    heroRotationProgress,
     [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
-    { duration: HERO_ROTATION_MS, easing: 'linear', fill: 'forwards' }
+    { duration: HERO_ROTATION_MS, easing: 'linear' }
   );
 }
 
-function waitForAnimation(animation) {
-  return animation.finished.catch(() => undefined);
-}
-
 async function renderHeroMessage(index, animate = true) {
-  const message = heroMessages[index];
-  if (!message || !heroRole || !heroTitle || !heroStatementLead || !heroStatementAccent || !heroRotationCounter) return;
-  if (heroTransitioning) return;
+  if (!heroMessageAt(index) || heroTransitioning) return;
 
-  if (!animate || reduceMotion || typeof heroTitle.animate !== 'function') {
+  if (!animate || reduceMotion || !canAnimate(heroTitle)) {
     setHeroMessage(index);
     restartHeroProgress();
     return;
@@ -257,57 +243,52 @@ async function renderHeroMessage(index, animate = true) {
   heroTransitioning = true;
   heroTitle.classList.add('is-transitioning');
 
-  const titleOut = heroTitle.animate(
-    [
-      { opacity: 1, transform: 'translateY(0)', clipPath: 'inset(0 0 0 0)' },
-      { opacity: 0, transform: 'translateY(-20px)', clipPath: 'inset(0 0 100% 0)' }
-    ],
-    { duration: 280, easing: 'cubic-bezier(.55,.06,.68,.19)', fill: 'forwards' }
-  );
+  await settleAnimations([
+    playKeyframes(
+      heroTitle,
+      [
+        { opacity: 1, transform: 'translateY(0)', clipPath: 'inset(0 0 0 0)' },
+        { opacity: 0, transform: 'translateY(-20px)', clipPath: 'inset(0 0 100% 0)' }
+      ],
+      { duration: 280, easing: 'cubic-bezier(.55,.06,.68,.19)' }
+    ),
+    playKeyframes(
+      heroRole,
+      [
+        { opacity: 1, transform: 'translateY(0)' },
+        { opacity: 0, transform: 'translateY(-8px)' }
+      ],
+      { duration: 210, easing: 'ease-in' }
+    )
+  ]);
 
-  const roleOut = heroRole.animate(
-    [
-      { opacity: 1, transform: 'translateY(0)' },
-      { opacity: 0, transform: 'translateY(-8px)' }
-    ],
-    { duration: 210, easing: 'ease-in', fill: 'forwards' }
-  );
-
-  await Promise.all([waitForAnimation(titleOut), waitForAnimation(roleOut)]);
-
-  titleOut.cancel();
-  roleOut.cancel();
   setHeroMessage(index);
 
-  heroTitle.style.opacity = '0';
-  heroTitle.style.transform = 'translateY(24px)';
-  heroTitle.style.clipPath = 'inset(100% 0 0 0)';
-  heroRole.style.opacity = '0';
-  heroRole.style.transform = 'translateY(8px)';
+  applyStyles(heroTitle, { opacity: '0', transform: 'translateY(24px)', clipPath: 'inset(100% 0 0 0)' });
+  applyStyles(heroRole, { opacity: '0', transform: 'translateY(8px)' });
 
   // Let the browser paint the new copy in its hidden starting state.
-  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  await nextFrame();
 
-  const titleIn = heroTitle.animate(
-    [
-      { opacity: 0, transform: 'translateY(24px)', clipPath: 'inset(100% 0 0 0)' },
-      { opacity: 1, transform: 'translateY(0)', clipPath: 'inset(0 0 0 0)' }
-    ],
-    { duration: 620, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }
-  );
+  await settleAnimations([
+    playKeyframes(
+      heroTitle,
+      [
+        { opacity: 0, transform: 'translateY(24px)', clipPath: 'inset(100% 0 0 0)' },
+        { opacity: 1, transform: 'translateY(0)', clipPath: 'inset(0 0 0 0)' }
+      ],
+      { duration: 620, easing: 'cubic-bezier(.16,1,.3,1)' }
+    ),
+    playKeyframes(
+      heroRole,
+      [
+        { opacity: 0, transform: 'translateY(8px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+      ],
+      { duration: 420, delay: 90, easing: 'cubic-bezier(.16,1,.3,1)' }
+    )
+  ]);
 
-  const roleIn = heroRole.animate(
-    [
-      { opacity: 0, transform: 'translateY(8px)' },
-      { opacity: 1, transform: 'translateY(0)' }
-    ],
-    { duration: 420, delay: 90, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }
-  );
-
-  await Promise.all([waitForAnimation(titleIn), waitForAnimation(roleIn)]);
-
-  titleIn.cancel();
-  roleIn.cancel();
   heroTitle.removeAttribute('style');
   heroRole.removeAttribute('style');
   heroTitle.classList.remove('is-transitioning');
@@ -327,10 +308,15 @@ function startHeroRotation() {
   restartHeroProgress();
 }
 
+function advanceHeroRotationManually() {
+  advanceHeroMessage();
+  startHeroRotation();
+}
+
 setHeroMessage(heroMessageIndex);
 startHeroRotation();
 
-document.addEventListener('visibilitychange', () => {
+on(document, 'visibilitychange', () => {
   if (document.hidden) {
     window.clearInterval(heroRotationTimer);
     heroRotationProgress?.getAnimations().forEach((animation) => animation.pause());
@@ -339,26 +325,20 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-heroTitle?.addEventListener('click', () => {
-  advanceHeroMessage();
-  startHeroRotation();
-});
+on(heroTitle, 'click', advanceHeroRotationManually);
 
-heroTitle?.addEventListener('keydown', (event) => {
+on(heroTitle, 'keydown', (event) => {
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault();
-    advanceHeroMessage();
-    startHeroRotation();
+    advanceHeroRotationManually();
   }
 });
-
 
 function resizeCanvas() {
   const dpr = Math.min(devicePixelRatio || 1, 1.7);
   canvas.width = innerWidth * dpr;
   canvas.height = innerHeight * dpr;
-  canvas.style.width = `${innerWidth}px`;
-  canvas.style.height = `${innerHeight}px`;
+  applyStyles(canvas, { width: `${innerWidth}px`, height: `${innerHeight}px` });
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   particles = Array.from({ length: Math.min(70, Math.floor(innerWidth / 22)) }, () => ({
     x: Math.random() * innerWidth,
@@ -385,5 +365,6 @@ function drawCanvas() {
   animationFrame = requestAnimationFrame(drawCanvas);
 }
 resizeCanvas();
-if (!reduceMotion) drawCanvas(); else { drawCanvas(); cancelAnimationFrame(animationFrame); }
-window.addEventListener('resize', resizeCanvas);
+drawCanvas();
+if (reduceMotion) cancelAnimationFrame(animationFrame);
+on(window, 'resize', resizeCanvas);
