@@ -34,3 +34,13 @@ The rotating hero now uses a sequential curtain transition: the current statemen
 - Added direct live-demo and GitHub repository links.
 - Added a custom support-dashboard project preview.
 - Updated featured-project numbering and archive summary.
+
+
+## Tests
+The site itself still needs no build step. Unit tests run `script.js` against `index.html` in jsdom.
+
+```
+npm install
+npm test          # run the suite once
+npm run coverage  # run with a coverage report in coverage/
+```
