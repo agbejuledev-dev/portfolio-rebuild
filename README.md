@@ -34,3 +34,8 @@ The rotating hero now uses a sequential curtain transition: the current statemen
 - Added direct live-demo and GitHub repository links.
 - Added a custom support-dashboard project preview.
 - Updated featured-project numbering and archive summary.
+
+
+## v10 Radiant-love Healthcare client project
+- Added Radiant-love Healthcare Ltd. as a featured UK healthcare recruitment client project with a live website link.
+- Updated featured project numbering and the project archive summary.
